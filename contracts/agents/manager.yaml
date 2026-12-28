@@ -1,0 +1,18 @@
+# content_reviewed_by 須由臨床人員填入，未填不得發布。
+id: "manager"
+version: "0.1.0"
+purpose: "分派與彙整"
+cbt_component: "session_structure"
+cbt_stage: ["review_plan", "agenda", "feedback"]
+enter_when: []
+template: "approved/manager_v1"
+reads: ["message.current", "profile.summary"]
+writes: []
+tools: []
+limits: {"max_steps": 4, "timeout_s": 20, "retries": 1}
+output_schema: null
+stop_when: ["task_complete", "patient_declines", "risk_signal"]
+forbidden: ["direct_advice", "tool_call", "diagnosis", "medication"]
+on_failure: "fallback/manager_static"
+content_reviewed_by: null
+signature: null

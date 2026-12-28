@@ -1,0 +1,8 @@
+# 規格 3.5：thought_record 只能從下列類型選一種，每次一題。待臨床審閱。
+max_consecutive_questions: 4
+types:
+  - {id: clarify, label: 釐清, example: 當時腦中閃過的那句話是什麼？}
+  - {id: evidence_for, label: 支持的線索, example: 是什麼讓你有這樣的感覺？}
+  - {id: evidence_other, label: 其他線索, example: 有沒有哪件事和這個想法不太一樣？}
+  - {id: perspective, label: 換個角度, example: 如果是朋友遇到同樣的事，你會怎麼跟他說？}
+  - {id: effect, label: 影響, example: 相信這個想法時，你接下來會做什麼？}

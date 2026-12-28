@@ -1,0 +1,11 @@
+# 規格 3.4：由上而下，符合第一條即停止。強度門檻 8 為起始值，須臨床審閱。
+emotion_intensity_stop: 8
+rules:
+  - {order: 1, when: ai_gateway_risk, then: crisis_flow, enabled: true}
+  - {order: 2, when: suspected_delusion_hallucination_trauma_or_core_belief, then: empathise_and_offer_staff, enabled: true}
+  - {order: 3, when: emotion_intensity_at_or_above_stop, then: soothe_and_offer_staff, enabled: true}
+  - {order: 4, when: patient_chose_record_only, then: mood_log_then_end, enabled: true}
+  # 階段 5 後段加入想法整理代理後啟用。
+  - {order: 5, when: confirmed_thought_and_patient_willing, then: thought_record, enabled: true}
+  - {order: 6, when: activity_reduced_or_patient_wants_action, then: activity_habit, enabled: true}
+  - {order: 7, when: otherwise, then: ask_once_then_record_only, enabled: true}

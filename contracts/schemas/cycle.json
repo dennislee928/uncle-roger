@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "本次循環（規格 3.1）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cycle_id",
+    "situation",
+    "thoughts",
+    "emotions",
+    "body",
+    "behaviour",
+    "agenda",
+    "action_plan"
+  ],
+  "properties": {
+    "cycle_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "situation": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "text",
+            "status"
+          ],
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "proposed",
+                "confirmed"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "thoughts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "status",
+          "belief_0_10"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "confirmed"
+            ]
+          },
+          "belief_0_10": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+          }
+        }
+      }
+    },
+    "emotions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "status",
+          "intensity_0_10"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "confirmed"
+            ]
+          },
+          "intensity_0_10": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+          }
+        }
+      }
+    },
+    "body": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "status"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "confirmed"
+            ]
+          }
+        }
+      }
+    },
+    "behaviour": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "status"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "confirmed"
+            ]
+          }
+        }
+      }
+    },
+    "agenda": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "action_plan": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

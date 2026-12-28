@@ -1,0 +1,10 @@
+{
+  "content_reviewed_by": null,
+  "activities": [
+    {"id": "window", "title": "開窗站兩分鐘", "minutes": 2},
+    {"id": "water", "title": "慢慢喝一杯水", "minutes": 3},
+    {"id": "walk", "title": "在走廊走五分鐘", "minutes": 5},
+    {"id": "wash", "title": "洗把臉", "minutes": 3},
+    {"id": "song", "title": "聽一首喜歡的歌", "minutes": 5}
+  ]
+}

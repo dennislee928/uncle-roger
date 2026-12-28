@@ -1,0 +1,874 @@
+{
+  "name": "beta_workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "audio-input",
+        "options": {}
+      },
+      "id": "687cff9f-edf8-4d48-8e70-3af67f810126",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        840
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "const { Wav2Vec2Processor, Wav2Vec2ForCTC } = require('@huggingface/transformers');\nconst processor = Wav2Vec2Processor.from_pretrained('facebook/wav2vec2-large-960h');\nconst model = Wav2Vec2ForCTC.from_pretrained('facebook/wav2vec2-large-960h');\n\nconst audioBuffer = Buffer.from(items[0].binary.data, 'base64');\nconst inputValues = processor(audioBuffer, { sampling_rate: 16000 }).input_values;\nconst logits = model(inputValues).logits;\nconst predicted_ids = logits.argmax(-1);\nconst transcription = processor.decode(predicted_ids);\n\nreturn [{ json: { transcript: transcription } }];"
+      },
+      "id": "ef599309-3732-44dc-9c72-41a4c3112342",
+      "name": "Speech Recognition",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        1460,
+        840
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "const nlp = require('spacy');\nconst doc = nlp($json['transcript']);\nconst keywords = doc.ents.map(ent => ({ text: ent.text, label: ent.label_ }));\n\nreturn [{ json: { keywords } }];"
+      },
+      "id": "583bafd5-2e24-41e6-81cc-10c1533cd297",
+      "name": "NLP Processing",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        1660,
+        840
+      ]
+    },
+    {
+      "parameters": {
+        "requestMethod": "POST",
+        "url": "http://127.0.0.1:7860/text-to-image",
+        "jsonParameters": true,
+        "options": {}
+      },
+      "id": "260f9bc0-b86d-46cd-8c01-616e32b43ebc",
+      "name": "Image Generation",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        1860,
+        840
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "const { XGBoostClassifier } = require('xgboost');\nconst classifier = new XGBoostClassifier();\n\nconst combinedData = {\n  text: $json['transcript'],\n  image: $json['image']\n};\n\nconst classificationResult = classifier.predict(combinedData);\n\nreturn [{ json: { assessment: classificationResult } }];"
+      },
+      "id": "a1918629-7da3-44c7-a904-475e97a4c84c",
+      "name": "Data Analysis and Classification",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        2440,
+        820
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "const { GPT3 } = require('openai');\nconst gpt = new GPT3('your-openai-api-key');\n\nconst summary = gpt.generate_summary({\n  text: $json['assessment']\n});\n\nreturn [{ json: { summary } }];"
+      },
+      "id": "bacdfdd4-c4e3-402e-8bcf-969f6017d488",
+      "name": "Personalized Summary",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        2840,
+        820
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "const nlp = require('spacy');\nconst doc = nlp($json['transcript']);\nconst keywords = doc.ents.map(ent => ({ text: ent.text, label: ent.label_ }));\n\nreturn [{ json: { keywords } }];"
+      },
+      "id": "3b7800a5-4127-4767-906b-24fc07a1aeb4",
+      "name": "If patient satisfied gate",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        2020,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8885d6c9-57ee-4b7c-8b54-a53ce6df26f3",
+              "leftValue": "",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "97428fde-99f0-4a2e-9e72-ba1b8c814705",
+      "name": "If satisfied",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2200,
+        840
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:3000/app",
+        "options": {}
+      },
+      "id": "153e08a7-bd9f-4153-92a4-e2ce27b14439",
+      "name": "Send alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1840,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "const nlp = require('spacy');\nconst doc = nlp($json['transcript']);\nconst keywords = doc.ents.map(ent => ({ text: ent.text, label: ent.label_ }));\n\nreturn [{ json: { keywords } }];"
+      },
+      "id": "18fc594b-331a-431a-89f3-5c192926ae70",
+      "name": "Protect web",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        1660,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "fileSelector": "/home/brew",
+        "options": {}
+      },
+      "id": "3ac635ab-109e-41a1-a72e-e73083dd33b8",
+      "name": "Read alert principle",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1460,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "a35c667a-45bd-4176-860d-580eceea4887",
+      "name": "Insight Bot",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1980,
+        1200
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "536eb166-4d5d-44cf-8449-f674577b01b5",
+      "name": "Anthropic Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.2,
+      "position": [
+        2000,
+        1420
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "d3f986fd-ed99-47f8-953e-b085de906791",
+      "name": "Redis Chat Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryRedisChat",
+      "typeVersion": 1.3,
+      "position": [
+        2100,
+        1420
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "c523c0ac-eedc-4824-ba24-e4a3ea498d1e",
+      "name": "Redis",
+      "type": "n8n-nodes-base.redisTool",
+      "typeVersion": 1,
+      "position": [
+        2220,
+        1420
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "7ece7b3f-fa19-47fd-b323-14265718f0ab",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        2020,
+        1880
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "bf1cda2d-3129-4980-8207-3e5e311cbebd",
+      "name": "Postgres Chat Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.1,
+      "position": [
+        2120,
+        1880
+      ]
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "id": "31808fc4-41f0-436a-b3da-eace672b15a6",
+      "name": "Postgres",
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.5,
+      "position": [
+        2220,
+        1880
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "681de759-b679-42b8-aef9-0701b63288a6",
+      "name": "Insight Bot for redundency",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        2000,
+        1660
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "const { Client } = require('pg');\nconst client = new Client({\n  user: 'username',\n  host: 'localhost',\n  database: 'mydb',\n  password: 'password',\n  port: 5432,\n});\n\nclient.connect();\n\nconst text = 'INSERT INTO summaries(summary, timestamp) VALUES($1, $2) RETURNING *';\nconst values = [$json[\"summary\"], new Date().toISOString()];\nclient.query(text, values, (err, res) => {\n  if (err) {\n    console.error(err.stack);\n  } else {\n    console.log(res.rows[0]);\n  }\n  client.end();\n});"
+      },
+      "id": "db0c6973-f205-4ec8-8794-1f7e82bae6b5",
+      "name": "Store Data in PostgreSQL DB2-Table1",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        2440,
+        1200
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "const { Client } = require('pg');\nconst client = new Client({\n  user: 'username',\n  host: 'localhost',\n  database: 'mydb',\n  password: 'password',\n  port: 5432,\n});\n\nclient.connect();\n\nconst text = 'INSERT INTO summaries(summary, timestamp) VALUES($1, $2) RETURNING *';\nconst values = [$json[\"summary\"], new Date().toISOString()];\nclient.query(text, values, (err, res) => {\n  if (err) {\n    console.error(err.stack);\n  } else {\n    console.log(res.rows[0]);\n  }\n  client.end();\n});"
+      },
+      "id": "30386991-a2a4-4815-9029-de6bef0b941f",
+      "name": "Store Data in PostgreSQL DB2-Table2",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        2440,
+        1660
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8885d6c9-57ee-4b7c-8b54-a53ce6df26f3",
+              "leftValue": "",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "0c40b9a7-b92c-43a0-99f3-4de2e4147dc8",
+      "name": "If patient agreed",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1280,
+        840
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8885d6c9-57ee-4b7c-8b54-a53ce6df26f3",
+              "leftValue": "",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e9f3e599-5662-4d36-bebe-3acdd2431f55",
+      "name": "If patient agreed1",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1700,
+        1280
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8885d6c9-57ee-4b7c-8b54-a53ce6df26f3",
+              "leftValue": "",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "eca40196-e2e2-4443-a9dd-bc16f47f022f",
+      "name": "If patient agreed2",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3140,
+        820
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "const { XGBoostClassifier } = require('xgboost');\nconst classifier = new XGBoostClassifier();\n\nconst combinedData = {\n  text: $json['transcript'],\n  image: $json['image']\n};\n\nconst classificationResult = classifier.predict(combinedData);\n\nreturn [{ json: { assessment: classificationResult } }];"
+      },
+      "id": "5f1df5f0-e0fa-4e3c-9285-be34033ca2b8",
+      "name": "Data Analysis and Classification1",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        2440,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://lab.ibm.com",
+        "options": {}
+      },
+      "id": "1471f57a-1beb-49e3-b436-92dcff5e29b9",
+      "name": "Send to Quantum lab via api",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2660,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "const { Client } = require('pg');\nconst client = new Client({\n  user: 'username',\n  host: 'localhost',\n  database: 'mydb',\n  password: 'password',\n  port: 5432,\n});\n\nclient.connect();\n\nconst text = 'INSERT INTO summaries(summary, timestamp) VALUES($1, $2) RETURNING *';\nconst values = [$json[\"summary\"], new Date().toISOString()];\nclient.query(text, values, (err, res) => {\n  if (err) {\n    console.error(err.stack);\n  } else {\n    console.log(res.rows[0]);\n  }\n  client.end();\n});"
+      },
+      "id": "97c122cb-3920-417a-a7ae-30137ab3e423",
+      "name": "Store Data in PostgreSQL DB1-Table1",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        3580,
+        1100
+      ]
+    },
+    {
+      "parameters": {
+        "unit": "hours"
+      },
+      "id": "774c5434-e71a-4828-9963-f19407e87084",
+      "name": "Wait 5 hours",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2880,
+        600
+      ],
+      "webhookId": "c2994c66-e510-4dcd-b5ed-ebbb44f5b6a4"
+    },
+    {
+      "parameters": {
+        "url": "https://lab.ibm.com",
+        "options": {}
+      },
+      "id": "620e467a-4765-40f7-9876-c1c6f0553ef6",
+      "name": "Get from Quantum lab via api1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3180,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "const { Client } = require('pg');\nconst client = new Client({\n  user: 'username',\n  host: 'localhost',\n  database: 'mydb',\n  password: 'password',\n  port: 5432,\n});\n\nclient.connect();\n\nconst text = 'INSERT INTO summaries(summary, timestamp) VALUES($1, $2) RETURNING *';\nconst values = [$json[\"summary\"], new Date().toISOString()];\nclient.query(text, values, (err, res) => {\n  if (err) {\n    console.error(err.stack);\n  } else {\n    console.log(res.rows[0]);\n  }\n  client.end();\n});"
+      },
+      "id": "456fb6d9-4ffa-4556-bb24-175f48ecb3d7",
+      "name": "Store Data in PostgreSQL DB1-Table2",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        3780,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "const { XGBoostClassifier } = require('xgboost');\nconst classifier = new XGBoostClassifier();\n\nconst combinedData = {\n  text: $json['transcript'],\n  image: $json['image']\n};\n\nconst classificationResult = classifier.predict(combinedData);\n\nreturn [{ json: { assessment: classificationResult } }];"
+      },
+      "id": "7996e710-1baa-4b58-989f-37479b514506",
+      "name": "Data cleaning",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        3480,
+        600
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read alert principle",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "If patient agreed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Speech Recognition": {
+      "main": [
+        [
+          {
+            "node": "NLP Processing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "NLP Processing": {
+      "main": [
+        [
+          {
+            "node": "Image Generation",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Protect web",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "If patient agreed1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image Generation": {
+      "main": [
+        [
+          {
+            "node": "If patient satisfied gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data Analysis and Classification": {
+      "main": [
+        [
+          {
+            "node": "Personalized Summary",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Protect web",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Personalized Summary": {
+      "main": [
+        [
+          {
+            "node": "Protect web",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "If patient agreed2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If patient satisfied gate": {
+      "main": [
+        [
+          {
+            "node": "If satisfied",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Protect web",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If satisfied": {
+      "main": [
+        [
+          {
+            "node": "Data Analysis and Classification",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Data Analysis and Classification1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Image Generation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Protect web": {
+      "main": [
+        [
+          {
+            "node": "Send alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read alert principle": {
+      "main": [
+        [
+          {
+            "node": "Protect web",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insight Bot": {
+      "main": [
+        [
+          {
+            "node": "Store Data in PostgreSQL DB2-Table1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Insight Bot",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Insight Bot",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis": {
+      "ai_tool": [
+        [
+          {
+            "node": "Insight Bot",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Insight Bot for redundency",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Insight Bot for redundency",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres": {
+      "ai_tool": [
+        [
+          {
+            "node": "Insight Bot for redundency",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insight Bot for redundency": {
+      "main": [
+        [
+          {
+            "node": "Store Data in PostgreSQL DB2-Table2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If patient agreed": {
+      "main": [
+        [
+          {
+            "node": "Speech Recognition",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Store Data in PostgreSQL DB1-Table1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If patient agreed1": {
+      "main": [
+        [
+          {
+            "node": "Insight Bot",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Insight Bot for redundency",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Image Generation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If patient agreed2": {
+      "main": [
+        [
+          {
+            "node": "Store Data in PostgreSQL DB1-Table1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Store Data in PostgreSQL DB1-Table1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data Analysis and Classification1": {
+      "main": [
+        [
+          {
+            "node": "Send to Quantum lab via api",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send to Quantum lab via api": {
+      "main": [
+        [
+          {
+            "node": "Wait 5 hours",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 5 hours": {
+      "main": [
+        [
+          {
+            "node": "Get from Quantum lab via api1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get from Quantum lab via api1": {
+      "main": [
+        [
+          {
+            "node": "Data cleaning",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data cleaning": {
+      "main": [
+        [
+          {
+            "node": "Store Data in PostgreSQL DB1-Table2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "048eb3b6-b7bf-45de-9b24-d3f7adebfdb5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": ""
+  },
+  "id": "0tUdhny01Xp2Tu4e",
+  "tags": []
+}

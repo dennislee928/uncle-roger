@@ -1,0 +1,69 @@
+# Simulated deployment: patients on `outside`, two wards on internal networks,
+# the gateway in between. Synthetic data only.
+x-image: &image
+  image: uncle-roger:dev
+  build: {context: .., dockerfile: gateway/Dockerfile}
+
+x-node: &node
+  <<: *image
+  depends_on: {gateway: {condition: service_started}}
+  cap_drop: [ALL]
+  restart: on-failure
+
+services:
+  certs:
+    <<: *image
+    volumes: [pki:/pki, certs-server:/server, certs-device:/device, certs-node:/node]
+    command:
+      - sh
+      - -c
+      - >
+        uncle-gateway gencerts /pki 172.28.0.2 172.29.0.2 172.30.0.2 &&
+        cp -a /pki/server/. /server/ && cp -a /pki/device/. /device/ && cp -a /pki/node/. /node/
+
+  gateway:
+    <<: *image
+    depends_on: {certs: {condition: service_completed_successfully}}
+    volumes: [certs-server:/certs/server:ro]
+    cap_drop: [ALL]
+    networks:
+      outside: {ipv4_address: 172.28.0.2}
+      ward-a: {ipv4_address: 172.29.0.2}
+      ward-b: {ipv4_address: 172.30.0.2}
+    # Patient listener faces outwards only; node listeners face the wards only.
+    command: [uncle-gateway, run, /certs/server, "172.28.0.2:8443", "172.29.0.2:8444", "172.30.0.2:8444"]
+
+  node-a:
+    <<: *node
+    volumes: [certs-node:/certs/node:ro, data-a:/data, public:/public]
+    networks: [ward-a]
+    command:
+      - sh
+      - -c
+      - >
+        [ -f /data/node-id ] || uncle-node init /data ward-a > /public/ward-a.pub;
+        exec uncle-node run wss://172.29.0.2:8444 /data --tls /certs/node --hotline 1925 --allow-unreviewed-content
+
+  node-b:
+    <<: *node
+    volumes: [certs-node:/certs/node:ro, data-b:/data, public:/public]
+    networks: [ward-b]
+    command:
+      - sh
+      - -c
+      - >
+        [ -f /data/node-id ] || uncle-node init /data ward-b > /public/ward-b.pub;
+        exec uncle-node run wss://172.30.0.2:8444 /data --tls /certs/node --hotline 988 --allow-unreviewed-content
+
+  patient:
+    <<: *image
+    profiles: [test]
+    volumes: [certs-device:/certs/device:ro, public:/public:ro]
+    networks: [outside]
+
+networks:
+  outside: {ipam: {config: [{subnet: 172.28.0.0/24}]}}
+  ward-a: {internal: true, ipam: {config: [{subnet: 172.29.0.0/24}]}}
+  ward-b: {internal: true, ipam: {config: [{subnet: 172.30.0.0/24}]}}
+
+volumes: {pki: {}, certs-server: {}, certs-device: {}, certs-node: {}, data-a: {}, data-b: {}, public: {}}

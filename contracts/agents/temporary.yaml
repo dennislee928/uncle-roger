@@ -1,0 +1,18 @@
+# content_reviewed_by 須由臨床人員填入，未填不得發布。
+id: "temporary"
+version: "0.1.0"
+purpose: "填補未涵蓋的需求"
+cbt_component: "temporary"
+cbt_stage: []
+enter_when: ["no_match"]
+template: "approved/temporary_v1"
+reads: ["template.fields"]
+writes: []
+tools: []
+limits: {"max_steps": 4, "timeout_s": 20, "retries": 1}
+output_schema: null
+stop_when: ["task_complete", "patient_declines", "risk_signal"]
+forbidden: ["persistence", "new_tools", "spawning_agents", "diagnosis", "medication"]
+on_failure: "fallback/temporary_static"
+content_reviewed_by: null
+signature: null

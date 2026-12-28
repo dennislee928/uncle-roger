@@ -1,0 +1,35 @@
+{
+  "cycle_id": "random-id",
+  "situation": {
+    "text": "同事問我怎麼了",
+    "status": "confirmed"
+  },
+  "thoughts": [
+    {
+      "text": "大家都覺得我很麻煩",
+      "belief_0_10": 8,
+      "status": "confirmed"
+    }
+  ],
+  "emotions": [
+    {
+      "name": "難過",
+      "intensity_0_10": 6,
+      "status": "confirmed"
+    }
+  ],
+  "body": [
+    {
+      "text": "胸口很悶",
+      "status": "proposed"
+    }
+  ],
+  "behaviour": [
+    {
+      "text": "整天待在房間",
+      "status": "confirmed"
+    }
+  ],
+  "agenda": null,
+  "action_plan": null
+}

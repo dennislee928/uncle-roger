@@ -1,0 +1,27 @@
+# Core framework
+fastapi==0.168.0
+uvicorn[standard]==0.34.0
+pydantic-settings==2.8.1
+
+# Database & encryption
+sqlalchemy==2.0.41
+cryptography==51.0.1
+python-multipart==0.0.9
+
+# ML / AI stack (optional services degrade gracefully if missing)
+torch==2.15.0
+transformers==5.27.1
+spacy==3.8.21
+xgboost==3.4.1
+
+# Optional integrations
+openai==3.68.0
+langchain==1.6.0
+qiskit==2.6.3
+
+# Testing
+pytest==8.4.1
+pytest-asyncio==0.26.0
+httpx==0.28.1
+
+# spaCy English model (installed separately via `python -m spacy download en_core_web_sm`)

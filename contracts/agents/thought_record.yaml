@@ -1,0 +1,18 @@
+# content_reviewed_by 須由臨床人員填入，未填不得發布。
+id: "thought_record"
+version: "0.1.0"
+purpose: "引導病人檢視情境、想法與感受"
+cbt_component: "thought_examination"
+cbt_stage: ["thought_examination"]
+enter_when: ["agenda_confirmed", "emotion_intensity_below_8", "thought_confirmed"]
+template: "approved/thought_record_v1"
+reads: ["message.current", "cycle.confirmed"]
+writes: ["cycle.thoughts.pending"]
+tools: []
+limits: {"max_steps": 4, "timeout_s": 20, "retries": 1}
+output_schema: null
+stop_when: ["task_complete", "patient_declines", "risk_signal"]
+forbidden: ["diagnosis", "medication", "invalidating_experience", "debating_delusions", "labelling_distortion", "writing_alternative_thought"]
+on_failure: "fallback/thought_record_static"
+content_reviewed_by: null
+signature: null

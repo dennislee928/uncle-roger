@@ -1,0 +1,18 @@
+# content_reviewed_by 須由臨床人員填入，未填不得發布。
+id: "mood_log"
+version: "0.1.0"
+purpose: "整理感受與強度"
+cbt_component: "mood_check"
+cbt_stage: ["mood_check"]
+enter_when: []
+template: "approved/mood_log_v1"
+reads: ["message.current"]
+writes: ["cycle.emotions.pending", "cycle.thoughts.pending", "cycle.situation.pending", "cycle.body.pending", "cycle.behaviour.pending"]
+tools: []
+limits: {"max_steps": 4, "timeout_s": 20, "retries": 1}
+output_schema: null
+stop_when: ["task_complete", "patient_declines", "risk_signal"]
+forbidden: ["diagnosis", "scale_grading", "inferring_unspoken_thoughts"]
+on_failure: "fallback/mood_log_static"
+content_reviewed_by: null
+signature: null

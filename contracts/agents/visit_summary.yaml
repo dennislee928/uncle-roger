@@ -1,0 +1,18 @@
+# content_reviewed_by 須由臨床人員填入，未填不得發布。
+id: "visit_summary"
+version: "0.1.0"
+purpose: "產生就診摘要"
+cbt_component: "feedback"
+cbt_stage: ["feedback"]
+enter_when: ["patient_selected_items"]
+template: "approved/visit_summary_v1"
+reads: ["patient.selected_items"]
+writes: ["summary.draft"]
+tools: []
+limits: {"max_steps": 4, "timeout_s": 20, "retries": 1}
+output_schema: null
+stop_when: ["task_complete", "patient_declines", "risk_signal"]
+forbidden: ["sending_without_consent", "diagnosis"]
+on_failure: "fallback/visit_summary_static"
+content_reviewed_by: null
+signature: null

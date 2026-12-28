@@ -1,0 +1,25 @@
+[package]
+name = "uncle-gateway"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+uncle-contracts = { path = "../contracts" }
+anyhow = "1"
+hex = "0.4"
+futures-util = { version = "0.3", features = ["sink"] }
+sha2 = "0.10"
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "sync", "time"] }
+tokio-tungstenite = { version = "0.26", features = ["rustls-tls-webpki-roots"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs", "tls12"] }
+rcgen = "0.14"
+time = "0.3"
+
+# OPAQUE and Argon2id are unusably slow without optimisation.
+[profile.dev.package."*"]
+opt-level = 2
+
+[dev-dependencies]
+tempfile = "3"

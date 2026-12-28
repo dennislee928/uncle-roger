@@ -1,0 +1,18 @@
+# content_reviewed_by 須由臨床人員填入，未填不得發布。
+id: "activity_habit"
+version: "0.1.0"
+purpose: "協助病人選擇一個今天做得到的小活動"
+cbt_component: "behavioural_activation"
+cbt_stage: ["behavioural_activation", "action_plan"]
+enter_when: ["agenda_confirmed", "emotion_intensity_below_8"]
+template: "approved/activity_v1"
+reads: ["message.current", "cycle.confirmed", "profile.habits"]
+writes: ["cycle.action_plan", "profile.habits.pending"]
+tools: ["profile_read", "profile_propose_update"]
+limits: {"max_steps": 4, "timeout_s": 20, "retries": 1}
+output_schema: "schemas/activity_output.json"
+stop_when: ["one_activity_proposed", "patient_declines", "risk_signal"]
+forbidden: ["diagnosis", "medication", "dietary_restriction"]
+on_failure: "fallback/activity_static"
+content_reviewed_by: null
+signature: null

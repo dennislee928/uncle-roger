@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "危機事件（規格 4.1）。解封時另需值班人員身分驗證",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "event_id",
+        "node_id",
+        "patient_code",
+        "occurred_at",
+        "summary",
+        "gateway_signature"
+      ],
+      "properties": {
+        "type": {
+          "const": "risk_confirmed"
+        },
+        "event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "node_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "patient_code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "occurred_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gateway_signature": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "event_id",
+        "node_id",
+        "patient_code",
+        "occurred_at",
+        "summary",
+        "staff_reason",
+        "staff_signature"
+      ],
+      "properties": {
+        "type": {
+          "const": "risk_unresponsive"
+        },
+        "event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "node_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "patient_code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "occurred_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "staff_reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "staff_signature": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  ]
+}
